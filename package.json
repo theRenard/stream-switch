@@ -1,0 +1,11 @@
+{
+  "name": "stream-switch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "package:safari": "bash scripts/package-safari.sh",
+    "build:safari": "bash scripts/build-safari.sh"
+  }
+}

@@ -1,0 +1,5 @@
+build/
+.DS_Store
+raycast/node_modules/
+raycast/dist/
+raycast/raycast-env.d.ts

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "stream-switch",
+  "title": "Stream Switch",
+  "description": "Find streaming availability for films and series.",
+  "icon": "stream-switch.png",
+  "author": "therenard",
+  "categories": [
+    "Fun"
+  ],
+  "platforms": [
+    "macOS"
+  ],
+  "commands": [
+    {
+      "name": "check-current-page",
+      "title": "Check Streaming for Current Page",
+      "description": "Find where to stream the film or series on the current browser page.",
+      "mode": "view"
+    },
+    {
+      "name": "search-streaming",
+      "title": "Search Streaming Availability",
+      "description": "Find streaming services for a film or series by title.",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "country",
+      "title": "Country",
+      "description": "Catalogue region used for availability.",
+      "type": "dropdown",
+      "required": false,
+      "default": "IT",
+      "data": [
+        {
+          "title": "Italy",
+          "value": "IT"
+        },
+        {
+          "title": "France",
+          "value": "FR"
+        },
+        {
+          "title": "United Kingdom",
+          "value": "GB"
+        },
+        {
+          "title": "United States",
+          "value": "US"
+        },
+        {
+          "title": "Germany",
+          "value": "DE"
+        },
+        {
+          "title": "Spain",
+          "value": "ES"
+        },
+        {
+          "title": "Switzerland",
+          "value": "CH"
+        },
+        {
+          "title": "Canada",
+          "value": "CA"
+        },
+        {
+          "title": "Australia",
+          "value": "AU"
+        }
+      ]
+    },
+    {
+      "name": "audio",
+      "title": "Preferred Audio",
+      "description": "Reminder for checking audio on the destination service.",
+      "type": "dropdown",
+      "required": false,
+      "default": "Italian",
+      "data": [
+        {
+          "title": "Italian",
+          "value": "Italian"
+        },
+        {
+          "title": "English",
+          "value": "English"
+        },
+        {
+          "title": "French",
+          "value": "French"
+        },
+        {
+          "title": "Japanese",
+          "value": "Japanese"
+        },
+        {
+          "title": "German",
+          "value": "German"
+        },
+        {
+          "title": "Spanish",
+          "value": "Spanish"
+        }
+      ]
+    },
+    {
+      "name": "token",
+      "title": "TMDB Read Access Token",
+      "description": "Optional alternative to public JustWatch search.",
+      "type": "password",
+      "required": false
+    }
+  ],
+  "scripts": {
+    "dev": "ray develop",
+    "build": "ray build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@raycast/api": "2.12.0",
+    "linkedom": "0.18.12"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

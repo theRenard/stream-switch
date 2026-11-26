@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stream Switch</title><link rel="stylesheet" href="popup.css"></head>
+<body><header><img class="mark" src="icons/icon-128.png" alt="" width="40" height="40"><div><h1>Stream Switch</h1><p>A different place to press play.</p></div></header>
+<main>
+<form id="search"><label for="title">Film or series</label><div class="search"><input id="title" placeholder="e.g. Gantz" required maxlength="180"><button type="submit">Check</button></div></form>
+<p id="source" class="muted"></p>
+<div class="preferences"><label>Watching in<select id="country"><option value="IT">Italy</option><option value="FR">France</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="DE">Germany</option><option value="ES">Spain</option><option value="CH">Switzerland</option><option value="CA">Canada</option><option value="AU">Australia</option></select></label><label>Preferred audio<select id="audio"><option>Italian</option><option>English</option><option>French</option><option>Japanese</option><option>German</option><option>Spanish</option></select></label></div>
+<p id="audio-note" class="notice"></p>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="results" aria-label="Search results"></section>
+<details id="links" hidden><summary>More ways to check</summary><a id="justwatch" target="_blank" rel="noreferrer">Search JustWatch ↗</a><a id="prime" target="_blank" rel="noreferrer">Search Prime Video ↗</a><p class="muted">Search shortcuts, not confirmed offers. Check the title, season, audio and any extra charge before watching. Prime uses your account’s region.</p></details>
+<details><summary>Lookup settings</summary><form id="settings"><label for="token">TMDB API Read Access Token (alternative source)</label><input id="token" type="password" autocomplete="off" placeholder="Paste your personal token"><p class="muted">Saved locally in this browser; sent only to TMDB. Optional alternative to the default JustWatch lookup.</p><a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">Get a TMDB token ↗</a><button type="submit">Save settings</button><button id="forget" type="button" class="secondary">Remove token</button></form></details>
+</main><footer>Availability data: <a href="https://www.justwatch.com/" target="_blank" rel="noreferrer">JustWatch</a> via <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB</a>.<br>This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+<script type="module" src="popup.js"></script></body></html>

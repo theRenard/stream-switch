@@ -67,6 +67,10 @@ npm ci
 npm run dev
 ```
 
-Wait until the commands appear in Raycast. You can then stop the development watcher with Ctrl+C and continue using the local extension. Set **Country**, **Preferred Audio**, or the optional **TMDB Read Access Token** in Raycast Settings → Extensions → Stream Switch. The default lookup uses public JustWatch results. The audio setting is a reminder to check the destination service for tracks and season coverage.
+Wait until the commands appear in Raycast. You can then stop the development watcher with Ctrl+C and continue using the local extension. Set **Country** and **Preferred Audio** in Raycast Settings → Extensions → Stream Switch. To use the richer availability lookup, enter both your **TMDB Read Access Token** ([TMDB settings](https://www.themoviedb.org/settings/api)) and your **Movie of the Night API Key** ([Developer Portal](https://developers.movieofthenight.com/)). TMDB identifies the title, then Movie of the Night returns availability for the selected country using its TMDB ID.
 
-Raycast sends the detected or entered title to the configured source when checking availability. Page HTML is parsed locally and browser cookies are omitted from public JustWatch requests.
+The results distinguish reported preferred audio, tracks that do not list it, and missing audio data. Hover over the audio accessory for the reported languages. For series, use **View Season Availability** to check providers and languages for individual seasons. The audio information is reported by the data source and can be incomplete or stale.
+
+Without a Movie of the Night key, the existing TMDB/JustWatch or public JustWatch lookup remains available. Audio is unverified in those modes.
+
+Raycast sends the detected or entered title to the configured search source. When Movie of the Night is configured, it sends the selected TMDB ID and catalogue country to that API using the key in an HTTP header. Page HTML is parsed locally and browser cookies are omitted from public JustWatch requests.

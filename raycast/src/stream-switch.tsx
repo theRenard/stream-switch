@@ -3,6 +3,7 @@ import {
   openExtensionPreferences, useNavigation,
 } from "@raycast/api";
 import { useEffect, useRef, useState } from "react";
+import { audioLabel, audioStatus, type Offer, type Season } from "./movie-of-the-night";
 import { cleanTitle, searchLinks } from "../../extension/core.js";
 import { availability, netflixIdFromPage, netflixPageQuery, netflixTitleId, pageQuery, search, type Query, type Settings, type Title } from "./lookup";
 
@@ -10,8 +11,9 @@ export function StreamSwitch({ contextual = false }: { contextual?: boolean }) {
   const settings = getPreferenceValues<Settings>();
   const country = settings.country || "IT";
   const audio = settings.audio || "Italian";
-  const { token } = settings;
-  const source = token?.trim() ? "TMDB · availability by JustWatch" : "JustWatch";
+  const { token, movieOfTheNightKey } = settings;
+  const usingMovieOfTheNight = Boolean(movieOfTheNightKey?.trim());
+  const source = usingMovieOfTheNight ? "Streaming Availability API by Movie of the Night" : token?.trim() ? "TMDB · availability by JustWatch" : "JustWatch";
   const enteredManually = useRef(false);
   const [query, setQuery] = useState<Query>();
   const [items, setItems] = useState<Title[]>([]);
@@ -86,7 +88,7 @@ export function StreamSwitch({ contextual = false }: { contextual?: boolean }) {
     setItems([]);
     setChosen(null);
     setResult(undefined);
-    search(query, { country, audio, token }).then(({ items, exact }) => {
+    search(query, { country, audio, token, movieOfTheNightKey }).then(({ items, exact }) => {
       if (!active) return;
       setItems(items);
       setChosen(exact);
@@ -94,7 +96,7 @@ export function StreamSwitch({ contextual = false }: { contextual?: boolean }) {
       if (active) setError(error instanceof Error ? error.message : "Streaming search failed.");
     }).finally(() => { if (active) setSearching(false); });
     return () => { active = false; };
-  }, [query, country, audio, token]);
+  }, [query, country, audio, token, movieOfTheNightKey]);
 
   useEffect(() => {
     if (!chosen) return;
@@ -102,16 +104,16 @@ export function StreamSwitch({ contextual = false }: { contextual?: boolean }) {
     setChecking(true);
     setError("");
     setResult(undefined);
-    availability(chosen, { country, audio, token }).then((result) => {
+    availability(chosen, { country, audio, token, movieOfTheNightKey }).then((result) => {
       if (active) setResult(result);
     }).catch((error: unknown) => {
       if (active) setError(error instanceof Error ? error.message : "Availability lookup failed.");
     }).finally(() => { if (active) setChecking(false); });
     return () => { active = false; };
-  }, [chosen, country, audio, token]);
+  }, [chosen, country, audio, token, movieOfTheNightKey]);
 
   const links = query && searchLinks(query.title, country);
-  const actions = (first?: React.ReactNode) => <ActionPanel>
+  const actions = (first?: React.ReactNode, includeSeasons = true) => <ActionPanel>
     {first}
     <Action.Push title={query ? "Edit Title" : "Enter Title"} icon={Icon.Pencil}
       target={<TitleForm current={query?.title} search={(title) => {
@@ -121,6 +123,8 @@ export function StreamSwitch({ contextual = false }: { contextual?: boolean }) {
         setNetflixTabs([]);
         setQuery({ title });
       }} />} />
+    {includeSeasons && result?.seasons && result.seasons.length > 0 && <Action.Push title="View Season Availability" icon={Icon.List} target={<SeasonAvailability seasons={result.seasons} country={country} audio={audio} />} />}
+    {usingMovieOfTheNight && <Action.OpenInBrowser title="About Streaming Availability API" url="https://www.movieofthenight.com/about/api" />}
     {result?.link && <Action.OpenInBrowser title={token?.trim() ? "Open TMDB Watch Links" : "Open JustWatch Title"} url={result.link} />}
     {links && <Action.OpenInBrowser title="Search JustWatch" url={links.justwatch} />}
     {links && <Action.OpenInBrowser title="Search Prime Video" url={links.prime} />}
@@ -132,9 +136,12 @@ export function StreamSwitch({ contextual = false }: { contextual?: boolean }) {
     {result && <List.Section title={result.name} subtitle={`${country} · ${source}`}>
       {result.offers?.map((offer, index) => <List.Item key={`${offer.name}:${offer.kind}:${index}`}
         title={offer.name} subtitle={[offer.kind, offer.coverage].filter(Boolean).join(" · ")}
+        accessories={usingMovieOfTheNight ? audioAccessories(offer, audio) : []}
         actions={actions(offer.link && <Action.OpenInBrowser title="Open Streaming Offer" url={offer.link} />)} />)}
       {!result.offers?.length && <List.Item title="No providers reported for this country" actions={actions()} />}
-      <List.Item title={`${audio} audio unverified`} subtitle="Check audio and season coverage on the streaming service" actions={actions()} />
+      {result.seasons && result.seasons.length > 0 && <List.Item title="Season Availability" subtitle={`${result.seasons.filter((season) => season.offers.length > 0).length} of ${result.seasons.length} seasons with reported offers`}
+        actions={actions(<Action.Push title="View Season Availability" target={<SeasonAvailability seasons={result.seasons} country={country} audio={audio} />} />, false)} />}
+      {!usingMovieOfTheNight && <List.Item title={`${audio} audio unverified`} subtitle="Check audio and season coverage on the streaming service" actions={actions()} />}
     </List.Section>}
     {items.some((item) => item !== chosen) && <List.Section title={chosen ? "Other Matches" : `Matches for ${query?.title ?? "this title"}`}>
       {items.filter((item) => item !== chosen).map((item) => <List.Item key={item.link ?? item.tmdbId} title={item.name}
@@ -150,6 +157,25 @@ export function StreamSwitch({ contextual = false }: { contextual?: boolean }) {
     </List.Section>}
     {!loading && !error && !items.length && <List.Item title={query ? "No Matching Titles" : "Enter a Film or Series Title"}
       subtitle={query?.title || detectionNote || (contextual ? "The browser did not provide a title" : undefined)} actions={actions()} />}
+  </List>;
+}
+
+function audioAccessories(offer: Offer, audio: string): List.Item.Accessory[] {
+  const languages = offer.audioLanguages?.map(audioLabel).join(", ");
+  return [{ text: audioStatus(offer, audio), tooltip: languages ? `Reported audio: ${languages}` : "No audio languages reported" }];
+}
+
+function SeasonAvailability({ seasons, country, audio }: { seasons: Season[]; country: string; audio: string }) {
+  return <List navigationTitle={`Season Availability · ${country}`} searchBarPlaceholder="Filter seasons and providers">
+    {seasons.map((season, index) => <List.Section key={index} title={season.name}>
+      {season.offers.map((offer, offerIndex) => <List.Item key={offerIndex} title={offer.name} subtitle={offer.kind}
+        accessories={audioAccessories(offer, audio)}
+        actions={<ActionPanel>
+          {offer.link && <Action.OpenInBrowser title="Open Streaming Offer" url={offer.link} />}
+          <Action.OpenInBrowser title="About Streaming Availability API" url="https://www.movieofthenight.com/about/api" />
+        </ActionPanel>} />)}
+      {!season.offers.length && <List.Item title="No providers reported for this season" />}
+    </List.Section>)}
   </List>;
 }
 

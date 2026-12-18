@@ -3,10 +3,11 @@ import { cleanTitle, matches, offers, tmdb } from "../../extension/core.js";
 import { detectTitle } from "../../extension/detect.js";
 import { justwatch, pickMatch, safeUrl } from "../../extension/justwatch.js";
 
-export type Title = { name: string; year: string; type: "tv" | "movie"; link?: string; tmdbId?: number; offers?: Offer[] };
-export type Offer = { name: string; kind: string; link?: string; coverage?: string };
+import { movieOfTheNightAvailability, type Offer, type Season } from "./movie-of-the-night";
+
+export type Title = { name: string; year: string; type: "tv" | "movie"; link?: string; tmdbId?: number; offers?: Offer[]; seasons?: Season[] };
 export type Query = { title: string; type?: Title["type"] };
-export type Settings = { country: string; audio: string; token?: string };
+export type Settings = { country: string; audio: string; token?: string; movieOfTheNightKey?: string };
 
 export function netflixTitleId(url: string) {
   return url.match(/^https:\/\/(?:www\.)?netflix\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:watch|title)\/(\d+)(?:[/?#]|$)/i)?.[1];
@@ -40,6 +41,7 @@ export function pageQuery(html: string, tabUrl?: string): Query {
 
 export async function search(query: Query, settings: Settings): Promise<{ items: Title[]; exact: Title | null }> {
   const token = settings.token?.trim();
+  if (settings.movieOfTheNightKey?.trim() && !token) throw new Error("Add your TMDB Read Access Token to use Movie of the Night.");
   const items: Title[] = token
     ? matches(await tmdb("search/multi", token, { query: query.title, include_adult: "false" })).map((entry: {
       id: number; title?: string; name?: string; release_date?: string; first_air_date?: string; media_type: Title["type"];
@@ -60,6 +62,10 @@ export async function search(query: Query, settings: Settings): Promise<{ items:
 export async function availability(title: Title, settings: Settings): Promise<Title> {
   const token = settings.token?.trim();
   if (title.tmdbId === undefined || !token) return title;
+  const movieOfTheNightKey = settings.movieOfTheNightKey?.trim();
+  if (movieOfTheNightKey) {
+    return { ...title, ...await movieOfTheNightAvailability(title.type, title.tmdbId, settings.country, movieOfTheNightKey) };
+  }
   const result = offers(await tmdb(`${title.type}/${title.tmdbId}/watch/providers`, token), settings.country);
   const url = result.link && safeUrl(result.link);
   const link = url && /^(www\.)?themoviedb\.org$/.test(new URL(url).hostname) ? url : undefined;

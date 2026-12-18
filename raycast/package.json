@@ -75,7 +75,7 @@
     {
       "name": "audio",
       "title": "Preferred Audio",
-      "description": "Reminder for checking audio on the destination service.",
+      "description": "Preferred language used to highlight reported audio tracks.",
       "type": "dropdown",
       "required": false,
       "default": "Italian",
@@ -109,7 +109,14 @@
     {
       "name": "token",
       "title": "TMDB Read Access Token",
-      "description": "Optional alternative to public JustWatch search.",
+      "description": "Identifies titles with TMDB. Required when using Movie of the Night.",
+      "type": "password",
+      "required": false
+    },
+    {
+      "name": "movieOfTheNightKey",
+      "title": "Movie of the Night API Key",
+      "description": "Optional streaming availability, audio and season data. Requires the TMDB Read Access Token.",
       "type": "password",
       "required": false
     }
